@@ -1,0 +1,132 @@
+Bem vindo à WIKI do projeto FTP RSA.
+
+**1. O Projeto** 
+O projeto FTP RSA se trata de duas aplicações separadas, um cliente servidor FTP e um cliente FTP. O objetivo da aplicação é demonstrar em carater experimental como ocorrem transações usando o protocolo de transferência de arquivo FTP usando o sistema de criptografia RSA para garantir a segurança e integridade dos dados.
+
+**1.1 Tecnologias Usadas**
+_Java SE_ ( https://www.oracle.com/java/  )
+_Netbeans Apache_ ( https://netbeans.apache.org/ )
+_File Transfer Protocol - FTP_ ( https://www.rfc-editor.org/rfc/rfc959 ) 
+_RSA - Sistema de criptorgafia_ ( https://patents.google.com/patent/US4405829 )
+
+**1.2 File Transfer Protocol - FTP** 
+O protocolo FTP é um protocolo de rede utilizado para transferência de arquivos entre sistemas computacionais. Ele foi projetado para permitir que os usuários copiem arquivos de um computador para outro através de uma conexão de rede. Ao estabelecer uma conexão entre um cliente e um servidor o protocolo cria dois canais de comunicação, um para os comandos entre os hosts e outro para transferência de dados. 
+!https://github.com/silasmsales/FTP_RSA/assets/26637631/f81838bf-64fc-4e53-98c1-985c92a1d347!
+
+**1.3 RSA - Sistema de criptografia**
+O RSA é um método de criptografia assimétrica amplamente utilizado para proteger a comunicação e garantir a segurança de informações confidenciais. Ele foi inventado em 1977 por Ron Rivest, Adi Shamir e Leonard Adleman, que deram nome ao algoritmo usando as iniciais de seus sobrenomes.
+
+A criptografia RSA baseia-se no uso de duas chaves distintas: uma chave pública e uma chave privada. A chave pública é usada para criptografar os dados, enquanto a chave privada é usada para descriptografá-los. Essa abordagem é conhecida como criptografia assimétrica, pois usa duas chaves diferentes para diferentes partes do processo de criptografia.
+!https://github.com/silasmsales/FTP_RSA/assets/26637631/2783563d-0374-4f72-839b-77c48a08ac6f!
+
+
+**2. Estrutura do projeto**
+O projeto é dividido em duas aplicações: servidor FTP e cliente FTP.
+
+**2.1 Servidor FTP**. 
+O servidor FTP é uma aplicação com dois pontos de entrada(FTPServerHelper e FTPServer), ambos sem interface gráfica(GUI).
+
+**2.1.1 FTPServerHelper**
+O primeiro ponto de entrada é o FTPServerHelper, cuja função é fornecer utilitários de manutenção para o servidor. A existencia desse utilitário é justificada pele necessidade de manter o servidor online em meio a mudanças de configurações, diminuindo assim  o downtime.
+As funções desse utilitário são:
+   * Adicionar e remover usuários do servidor.
+   * Gerar chaves de criptografia RSA
+
+**2.1.2 Como usar FTPServerHelper**
+É disponibilizado o executável **FTPServerHelper.jar** dentro da pasta **/bin/FTPServer/FTPServerHelper.jar** a ser executado usando o java -jar em terminal.
+
+**Entrada**
+ <pre><code> java -jar .\FTPServerHelper.jar</code></pre>
+**Saída**
+<pre><code>add {USUARIO} {SENHA} - adiciona um usuário e cria os diretórios desse.
+remove {USUARIO} {SENHA} - remove um usuário e remove os diretórios desse.
+keygen - gera as chaves pública e privada a serem usadas na comunicação com os clientes.
+help - exibe essa mensagem de ajuda
+exit - encerra a aplicação</code></pre>
+
+**2.2.1 FTPServer**
+O segundo ponto de entrada é o FTPServer, cuja função é escutar em duas portas(tipicamente 21 e 20) por chamadas de conexão TCP por meio de Sockets de comunicação, delegando cada conexão a uma thread, de modo a permitir multiplas conexões FTP simultaneamente. São estabelecidas duas conexões com cada cliente/porta, uma para controle e outra para transferência de dados.
+A conexão com o cliente só é estabelecida após ser verificado que as os dois hosts compartilham o mesmo par de chaves RSA pública e privada.
+Após feita essa conexão, o cliente pode enviar comandos para o servidor pela porta de controle, e este responde pela mesma porta ou pela porta de dados(a depender do comando).
+O RFC959(request for comments) que descreve os padrões a serem observados pelas implementações do protocolo FTP lista uma série de comandos e de sinais a serem trocados por cliente e servidor. No entanto, para fins de demonstração, essa implementação se limita aos códigos e comandos abaixo:
+
+**CÓDIGOS**
+<pre><code>FILE_NOT_FOUND = "450";
+CONNECTION_CLOSE = "426";
+FILE_EXIST = "350";
+FILE_NOT_EXIST = "351";
+LOGGED_IN = "230";
+ACTION_ABORTED = "451";
+FILE_STATUS_OK = "150";
+SUCCESSFUL_ACTION = "226";
+</code></pre>
+**COMANDOS**
+<pre><code>USER = "USER";
+PASS = "PASS";
+STOR = "STOR";
+RETR = "RETR";
+LIST = "LIST";
+DELE = "DELE";
+DISCONNECT = "DISCONNECT";
+</code></pre>
+
+Após a conexão segura ser estabelecida o cliente está apto a transferir arquivos com o servidor, também usando a criptografia RSA para garantir a integridade dos dados. 
+
+**2.2.2 Como usar o FTPServer**
+É disponibilizado o executável **FTPServer.jar** dentro da pasta **/bin/FTPServer/FTPServer.jar** a ser executado usando o java -jar em terminal, o executável exige que seja passada por parâmetro as duas portas a serem usados para controle e dados.
+**Entrada**
+ <pre><code> java -jar .\FTPServer.jar 2021 2020</code></pre>
+
+Após isso ficará em standby, em modo passivo, até que receba uma solicitação de conexão por algum cliente. 
+
+**Saída**
+<pre><code>[19:05:40] FTP Server iniciado na porta 2021
+[19:05:40] Esperando conexao ...</code></pre>
+
+**2.2 Cliente FTP**. 
+O cliente FTP é uma aplicação com interface gráfica, cujo objetivo é estabelecer uma conexão com um servidor FTP afim de transferir dados por meio do protocolo TCP/IP.
+
+**2.2.1 Como usar o FTPClient**
+É disponibilizado o executável **FTPCliente.jar** dentro da pasta **/bin/FTPClient/FTPClient.jar** a ser executado usando o java -jar em terminal, ou clicando duas vezes sobre ele.
+
+**Entrada**
+!https://github.com/silasmsales/FTP_RSA/assets/26637631/bfa48acc-eac8-4491-9e92-1a1164e7519b!
+
+
+A GUI é formada por três regiões:
+* A barra de navegação, onde o usuário informa o nome e a senha do usuário no servidor removo, além do IP do host e as portas para as conexões de dados e comandos.
+* A área de controle e transferência, onde fica os botões de controle e onde os dados são exibidos.
+* Log da aplicação, onde os logs são exibidos para o usuário.
+
+
+**2.3 Chaves RSA**
+A criptografia RSA foi usada nesse projeto para prover duas camadas de segurança no sistema. 
+A primeira é garantindo que os dados de acesso para fins de autenticação da conexão sejam transmitidos de modo criptografado.
+A segunda é garantindo que a integridade dos dados seja mantida antes e após a transferência dos dados.
+
+**2.3.1 - Como gerar as chaves**
+A geração das chaves públicas e privadas  é feita pelo FTPServerHelper **(ver seção 2.1.2)**, usando o comando keygen. Esse comando irá criar dois arquivos de texto de extensão .rsa, cada arquivo é composto por uma dupla de valores númericos, que em conjunto formam as chaves pública e privada.
+Tanto o cliente como o servidor devem compartilhar o par de chaves para que seja possível a comunicação full-duplex, embora seja possível que uma comunicação de via única seja estabelecida. Para isso apenas a chave pública é compartilhada com o cliente e a chave privada mantida exclusivamente no servidor. 
+* public.rsa : contem a chave pública para criptografar os dados em uma ponta do canal de comunicação. 
+* private.rsa : contem a chave privada para descriptografar os dados na outra ponta do canal de comunicação.
+
+**2.3.2 - RSA no sigilo de dados**
+A primeira comunicação entre um cliente e um servidor no protocolo FTP é feita para garantir a autenticação do usuário. Na implementação padrão do protocolo isso é feito usando o fluxograma a seguir.
+<pre><code>(CLIENTE) >> USER >> (SERVIDOR)
+(CLIENTE) >> "usuario" >> (SERVIDOR)
+(CLIENTE) >> PASS >> (SERVIDOR)
+(CLIENTE) >> "senha" >> (SERVIDOR)
+</code></pre>
+Observe como o nome do usuário e a senha são transmitidos usando texto simples, o que deixa a comunicação exposta a aplicações do tipo sniffer, que podem recuperar essas credencias e acessarem de forma não autorizada os recusos do servidor. 
+Transferencia sem segurança
+!https://github.com/silasmsales/FTP_RSA/assets/26637631/78cc7ff6-d890-4160-bfe7-f43cca4151b1!
+
+
+A tecnologia RSA é usada nesta implementação do protocolo FTP de modo a criptografar as credencias do cliente usando a chave pública, ao recuperar os dados, o servidor usa a chave privada para receperar as informações e só então proceder com os mecanismos de autenticação. Dessa forma, mesmo que uma pessoa não autorizada tenha acesso à senha, ou mesmo a chave pública, não conseguirar subir ao servidor.
+Transferencia com segurança(observe que o usuário e senha estão criptografados)
+!https://github.com/silasmsales/FTP_RSA/assets/26637631/cb62291a-b195-44be-bfa1-1bfc6f94af77!
+
+
+**2.3.3 - RSA na integridade de dados**
+Para transferir arquivos foi usada outra camada de segurança, dessa vez para garantir a integridade dos arquivos trocados entre os hosts é feita a verificação da integridade de arquivos transferido por meio do cálculo de checksum.
+Primeiro, o cliente envia pela canal de comandos o checksum do arquivo criptografado usando o RSA, seguido pelo arquivo em si, o servidor recebe o checksum criptografado, recebe o arquivo, recalcula o checksum e o compara com o checksum que foi recebido, se não houve diferença entre os dois o arquivo retorna com mensagem de arquivo recebido com sucesso, senão, descarta arquivo.
